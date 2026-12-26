@@ -1,4 +1,4 @@
-const CACHE = 'andor-lite-v1';
+const CACHE = 'andor-lite-v2';
 const PRECACHE = [
   './',
   './index.html',

@@ -232,14 +232,24 @@ export class BoardRenderer {
 
   drawShards(state, time) {
     const bob = Math.floor(time / 300) % 2 === 0 ? 0 : -4;
+    const groups = new Map();
     for (const shard of state.shards) {
       if (shard.state !== 'field') continue;
-      const x = shard.x * TILE;
-      const y = shard.y * TILE;
+      const id = `${shard.x},${shard.y}`;
+      if (!groups.has(id)) groups.set(id, { x: shard.x, y: shard.y, count: 0 });
+      groups.get(id).count += 1;
+    }
+    for (const group of groups.values()) {
+      const x = group.x * TILE;
+      const y = group.y * TILE;
       rect(this.context, 'rgba(231, 196, 106, 0.12)', x + 12, y + 12, 40, 40);
       drawSprite(this.context, 'shard', x + 16, y + 12 + bob, 2);
-      if (state.shards.filter(other => other.state === 'field' && other.x === shard.x && other.y === shard.y).length > 1) {
-        drawSprite(this.context, 'shard', x + 32, y + 20 - bob, 1);
+      if (group.count > 1) {
+        drawSprite(this.context, 'shard', x + 34, y + 24 - bob, 1);
+        this.context.fillStyle = '#fff0a6';
+        this.context.font = 'bold 10px "Courier New"';
+        this.context.textAlign = 'left';
+        this.context.fillText(`×${group.count}`, x + 43, y + 22);
       }
     }
   }

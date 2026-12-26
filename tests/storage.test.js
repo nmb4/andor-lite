@@ -86,8 +86,13 @@ test('Manipulierte Werte und verletzte Invarianten werden verworfen', () => {
     }],
     ['Sieg ohne Kristalle', state => { state.status = 'won'; state.phase = 'ended'; }],
     ['Endphase im laufenden Spiel', state => { state.phase = 'ended'; }],
+    ['Instabile Gegnerphase im Save', state => { state.phase = 'enemies'; }],
+    ['Runde außerhalb des Limits', state => { state.round = 9; }],
     ['Statistik passt nicht', state => { state.stats.delivered = 2; }],
-    ['zu lange Chronik', state => { state.log = Array.from({ length: 41 }, (_, round) => ({ round, text: 'x', type: 'info' })); }]
+    ['zu lange Chronik', state => { state.log = Array.from({ length: 41 }, () => ({ round: 1, text: 'x', type: 'info' })); }],
+    ['ungültige Chronikrunde', state => { state.log[0].round = 0; }],
+    ['zu langer Chroniktext', state => { state.log[0].text = 'x'.repeat(301); }],
+    ['ungültiger Chroniktyp', state => { state.log[0].type = 'script'; }]
   ];
   for (const [name, mutate] of mutations) {
     const state = createGame();

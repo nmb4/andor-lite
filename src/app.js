@@ -599,7 +599,7 @@ function showResult() {
   $('result-emblem').textContent = won ? '✦' : '×';
   $('result-eyebrow').textContent = won ? 'DIE BASTION LEBT' : 'DIE NACHT GEWINNT';
   $('result-title').textContent = won ? 'Licht siegt!' : state.castle.hp <= 0 ? 'Die Burg ist gefallen.' : state.heroes.every(hero => !hero.alive) ? 'Beide Helden sind gefallen.' : 'Die Zeit ist abgelaufen.';
-  $('result-copy').textContent = won ? `Ardan und Lyra haben das Licht in Runde ${state.round} zurückgebracht. Die Bastion wird noch viele Nächte sehen.` : 'Jede Reise hinterlässt eine Spur. Prüfe die Gegnerabsichten, nutze den Wald und versuche einen neuen Weg.';
+  $('result-copy').textContent = won ? `Die Helden haben das Licht in Runde ${state.round} zurückgebracht. Die Bastion wird noch viele Nächte sehen.` : 'Jede Reise hinterlässt eine Spur. Prüfe die Gegnerabsichten, nutze den Wald und versuche einen neuen Weg.';
   $('result-stats').replaceChildren();
   const stats = [
     [deliveredCount(state), 'KRISTALLE'],
@@ -653,7 +653,11 @@ function trapFocus(event, containerId = activeModal) {
 }
 
 function bindEvents() {
-  $('new-game-button').addEventListener('click', () => startNew(document.querySelector('input[name="difficulty"]:checked').value));
+  $('new-game-button').addEventListener('click', event => {
+    const start = () => startNew(document.querySelector('input[name="difficulty"]:checked').value);
+    if (savedState) armButton(event.currentTarget, 'SPIELSTAND ÜBERSCHREIBEN?', start);
+    else start();
+  });
   $('continue-button').addEventListener('click', continueSaved);
   $('start-help-button').addEventListener('click', () => openModal('help-modal'));
   $('help-button').addEventListener('click', () => openModal('help-modal'));
@@ -776,7 +780,9 @@ function bindEvents() {
 }
 
 function frame(time) {
-  if (state && !document.hidden && time - lastFrame >= 32) {
+  const covered = activeModal || !$('start-screen').hidden;
+  const interval = renderer.effects.length ? 32 : reducedMotion ? 250 : 100;
+  if (state && !document.hidden && !covered && time - lastFrame >= interval) {
     renderer.render(state, view(time));
     lastFrame = time;
   }

@@ -42,7 +42,7 @@ export const HERO_TYPES = Object.freeze({
 
 export const ENEMY_TYPES = Object.freeze({
   raider: { name: 'Plünderer', maxHp: 3, move: 2, range: 1, damage: 1 },
-  brute: { name: 'Brutale', maxHp: 5, move: 2, range: 1, damage: 2 },
+  brute: { name: 'Brutalo', maxHp: 5, move: 2, range: 1, damage: 2 },
   hexer: { name: 'Runenmagier', maxHp: 2, move: 1, range: 2, damage: 1 },
   boss: { name: 'Schattentitan', maxHp: 6, move: 4, range: 1, damage: 2 }
 });
@@ -213,7 +213,7 @@ export function createGame(difficulty = 'standard') {
     log: [],
     stats: { kills: 0, moves: 0, damage: 0, delivered: 0 }
   };
-  addLog(state, 'Drei Bergkristalle müssen vor Runde 9 in die Burg.', 'goal');
+  addLog(state, 'Drei Bergkristalle müssen innerhalb von acht Runden in die Burg.', 'goal');
   spawnForRound(state, 1);
   addLog(state, 'Ardan und Lyra betreten die letzte Bastion.', 'info');
   return state;
@@ -325,7 +325,7 @@ function collectAt(state, hero) {
     shard.carrier = hero.id;
     shard.x = null;
     shard.y = null;
-    addLog(state, `${HERO_TYPES[hero.type].name} nimmt ${shard.id === 'shard-crown' ? 'den Kronen splitter' : 'einen Bergkristall'} auf.`, 'shard');
+    addLog(state, `${HERO_TYPES[hero.type].name} nimmt ${shard.id === 'shard-crown' ? 'den Kronensplitter' : 'einen Bergkristall'} auf.`, 'shard');
   }
 }
 
@@ -502,6 +502,10 @@ function checkDefeat(state) {
 function damageHero(state, hero, amount, source) {
   if (!hero.alive) return 0;
   const reduced = terrainAt(state, hero.x, hero.y) === TERRAIN.FOREST ? Math.max(0, amount - 1) : amount;
+  if (reduced === 0) {
+    addLog(state, `Der Wald blockt einen Angriff auf ${HERO_TYPES[hero.type].name} vollständig.`, 'info');
+    return 0;
+  }
   const dealt = Math.min(hero.hp, reduced);
   hero.hp = Math.max(0, hero.hp - reduced);
   if (reduced < amount) addLog(state, `Der Wald schirmt ${HERO_TYPES[hero.type].name} ab.`, 'info');

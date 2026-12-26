@@ -33,7 +33,7 @@ export function validateGameState(state) {
   check(['playing', 'won', 'lost'].includes(state.status), 'Ungültiger Spielstatus');
   check(['heroes', 'enemies', 'ended'].includes(state.phase), 'Ungültige Phase');
   check(Object.hasOwn(DIFFICULTIES, state.difficulty), 'Ungültiger Schwierigkeitsgrad');
-  check(Number.isInteger(state.round) && state.round >= 1 && state.round <= 9, 'Ungültige Runde');
+  check(Number.isInteger(state.round) && state.round >= 1 && state.round <= 8, 'Ungültige Runde');
   check(state.maxRounds === 8, 'Ungültiges Rundenlimit');
   check(Number.isInteger(state.activeHero) && state.activeHero >= 0 && state.activeHero <= 1, 'Ungültiger aktiver Held');
   check(JSON.stringify(state.terrain) === JSON.stringify(createTerrain()), 'Terrain wurde verändert');
@@ -129,16 +129,16 @@ export function validateGameState(state) {
   check(Array.isArray(state.log) && state.log.length <= 40, 'Ungültige Chronik');
   if (Array.isArray(state.log)) {
     for (const entry of state.log) {
-      check(entry && Number.isInteger(entry.round) && typeof entry.text === 'string' && typeof entry.type === 'string', 'Ungültiger Chronikeintrag');
+      check(entry && Number.isInteger(entry.round) && entry.round >= 1 && entry.round <= 8 && typeof entry.text === 'string' && entry.text.length <= 300 && ['info', 'goal', 'shard', 'combat', 'danger', 'heal', 'round', 'move'].includes(entry.type), 'Ungültiger Chronikeintrag');
     }
   }
   check(state.stats && ['kills', 'moves', 'damage', 'delivered'].every(field => Number.isInteger(state.stats?.[field]) && state.stats[field] >= 0), 'Ungültige Statistik');
   if (state.stats && Array.isArray(state.shards)) {
-    check(state.stats.delivered === state.shards.filter(shard => shard.state === 'delivered').length, 'statistik und Kristalle widersprechen sich');
+    check(state.stats.delivered === state.shards.filter(shard => shard.state === 'delivered').length, 'Statistik und Kristalle widersprechen sich');
   }
-  if (state.status === 'playing') check(state.phase !== 'ended', 'Laufendes Spiel mit Endphase');
+  if (state.status === 'playing') check(state.phase === 'heroes', 'Laufender Spielstand muss in der Heldenphase sein');
   if (state.status !== 'playing') check(state.phase === 'ended', 'Endstatus ohne Endphase');
-  if (state.status === 'lost') check(state.castle?.hp === 0 || state.heroes?.every(hero => !hero.alive) || state.round > state.maxRounds || state.round === state.maxRounds, 'Unplausibler Niederlagensstatus');
+  if (state.status === 'lost') check(state.castle?.hp === 0 || state.heroes?.every(hero => !hero.alive) || state.round > state.maxRounds || state.round === state.maxRounds, 'Unplausibler Niederlagenstatus');
   return { valid: errors.length === 0, errors };
 }
 
