@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101720">
+  <meta name="description" content="Andor Lite – ein kompaktes Pixel-Art-Taktikspiel für Browser, Laptop und Handy.">
+  <title>Andor Lite – Die letzte Bastion</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" id="brand-button" aria-label="Zum Hauptmenü">
+        <img src="assets/icon.svg" alt="" width="42" height="42">
+        <span><strong>ANDOR LITE</strong><small>DIE LETZTE BASTION</small></span>
+      </button>
+      <div class="top-stats">
+        <div class="round-stat"><span>RUNDE</span><strong id="round-value">1 / 8</strong></div>
+        <div class="castle-stat">
+          <div><span>BURG</span><strong id="castle-value">12 / 12</strong></div>
+          <div class="meter castle-meter"><span id="castle-meter"></span></div>
+        </div>
+        <div class="shard-stat"><span class="shard-gem" aria-hidden="true"></span><strong id="shard-value">0 / 3</strong></div>
+      </div>
+      <nav class="header-actions" aria-label="Spieloptionen">
+        <button class="icon-button" id="intent-toggle" aria-pressed="true" title="Gegnerabsichten umschalten (M)"><span aria-hidden="true">◎</span><small>Absichten</small></button>
+        <button class="icon-button" id="sound-toggle" aria-pressed="true" title="Sound umschalten"><span aria-hidden="true">♪</span><small>Sound</small></button>
+        <button class="icon-button" id="help-button" title="Hilfe (H)"><span aria-hidden="true">?</span><small>Hilfe</small></button>
+        <button class="icon-button" id="menu-button" title="Menü"><span aria-hidden="true">☰</span><small>Menü</small></button>
+      </nav>
+    </header>
+
+    <main class="game-layout">
+      <section class="panel board-panel" aria-labelledby="objective-title">
+        <div class="board-heading">
+          <div><p class="eyebrow">AUFTRAG DER BASTION</p><h1 id="objective-title">Bringt das Licht nach Hause.</h1></div>
+          <div class="objective-chip"><span class="shard-gem" aria-hidden="true"></span><span id="objective-text">0 von 3 Kristallen</span></div>
+        </div>
+        <div class="canvas-frame" id="canvas-frame">
+          <canvas id="board" width="704" height="512" tabindex="0" aria-label="Spielbrett. Pfeiltasten bewegen den Cursor, Enter führt eine Aktion aus."></canvas>
+          <div class="phase-banner" id="phase-banner" hidden>GEGNERZUG</div>
+        </div>
+        <div class="inspector" id="inspector" aria-live="polite">
+          <span class="inspector-icon" aria-hidden="true">⌖</span>
+          <span id="inspector-text">Wähle ein Feld für Informationen oder einen Helden für eine Aktion.</span>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <section class="panel heroes-panel" aria-labelledby="heroes-title">
+          <div class="section-heading"><h2 id="heroes-title">DEINE HELDEN</h2><span id="ap-hint">5 AP pro Runde</span></div>
+          <div class="hero-cards" id="hero-cards"></div>
+        </section>
+        <section class="panel intent-panel" aria-labelledby="intent-title">
+          <div class="section-heading"><h2 id="intent-title">GEGNERABSICHTEN</h2><span class="live-dot">LIVE</span></div>
+          <div class="intent-list" id="intent-list"></div>
+        </section>
+        <section class="panel chronicle-panel" aria-labelledby="chronicle-title">
+          <div class="section-heading"><h2 id="chronicle-title">CHRONIK</h2><span>letzte Ereignisse</span></div>
+          <ol class="chronicle" id="chronicle"></ol>
+        </section>
+      </aside>
+    </main>
+
+    <section class="action-bar" id="action-bar" aria-label="Aktionen">
+      <div class="active-summary"><span class="eyebrow">AKTIV</span><strong id="active-name">Ardan</strong><small id="active-ap">5 AP</small></div>
+      <div class="action-buttons">
+        <button class="action-button selected" id="action-move" data-mode="move"><kbd>1</kbd><span class="action-icon" aria-hidden="true">➜</span><span>Bewegen</span></button>
+        <button class="action-button" id="action-attack" data-mode="attack"><kbd>2</kbd><span class="action-icon" aria-hidden="true">⚔</span><span>Angriff <small>1 AP</small></span></button>
+        <button class="action-button" id="action-special" data-mode="special"><kbd>3</kbd><span class="action-icon" aria-hidden="true">✦</span><span id="special-label">Fähigkeit <small>2 AP</small></span></button>
+        <button class="action-button" id="action-switch"><kbd>4</kbd><span class="action-icon" aria-hidden="true">⇄</span><span>Held<br>wechseln</span></button>
+        <button class="action-button revive-button" id="action-revive" hidden><kbd>R</kbd><span class="action-icon" aria-hidden="true">♥</span><span>Beleben <small>2 AP</small></span></button>
+      </div>
+      <button class="end-turn-button" id="end-round"><span>RUNDE BEENDEN</span><kbd>5</kbd></button>
+    </section>
+    <footer class="footer-note">Ein inoffizieller Fan-Prototyp · eigene Pixel-Art · lokal gespeichert</footer>
+  </div>
+
+  <div class="overlay start-overlay" id="start-screen">
+    <div class="start-card" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <div class="start-art" aria-hidden="true">
+        <img src="assets/icon.svg" alt="" width="112" height="112">
+        <div class="pixel-stars">✦ &nbsp; · &nbsp; ✧</div>
+      </div>
+      <p class="eyebrow">EIN KOMPAKTES TAKTIKABENTEUER</p>
+      <h1 id="start-title">ANDOR <span>LITE</span></h1>
+      <h2>Die letzte Bastion</h2>
+      <p class="start-copy">Die Dunkelheit naht. Führe Ardan und Lyra durch die Wildnis, birg drei Bergkristalle und verteidige die Burg vor Ablauf der achten Runde.</p>
+      <div class="feature-row"><span>2 HELDEN</span><i>·</i><span>8 RUNDEN</span><i>·</i><span>3 KRISTALLE</span></div>
+      <fieldset class="difficulty-picker">
+        <legend>WÄHLE DEINEN WEG</legend>
+        <label class="difficulty-option selected"><input type="radio" name="difficulty" value="standard" checked><span><strong>Standard</strong><small>12 Burg-LP · frühe Verstärkung</small></span><b>⚔</b></label>
+        <label class="difficulty-option"><input type="radio" name="difficulty" value="relaxed"><span><strong>Entspannt</strong><small>16 Burg-LP · spätere Gegner</small></span><b>♥</b></label>
+      </fieldset>
+      <button class="primary-button big-button" id="new-game-button">NEUE REISE STARTEN <span>→</span></button>
+      <button class="secondary-button big-button" id="continue-button" hidden>REISE FORTSETZEN <span>↗</span></button>
+      <p class="save-note" id="save-note">Dein Spielstand bleibt nur auf diesem Gerät.</p>
+      <button class="text-button" id="start-help-button">So wird gespielt</button>
+    </div>
+  </div>
+
+  <div class="overlay modal-overlay" id="help-modal" hidden>
+    <section class="modal-card help-card" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <button class="modal-close" data-close="help-modal" aria-label="Hilfe schließen">×</button>
+      <p class="eyebrow">FELDHANDBUCH</p><h2 id="help-title">So wird gespielt</h2>
+      <div class="help-grid">
+        <section><h3>1 · Kristalle bergen</h3><p>Bewege einen Held auf einen Kristall. Jeder Held trägt maximal zwei. Zurück auf dem Burgfeld werden sie automatisch abgeliefert.</p></section>
+        <section><h3>2 · AP klug einsetzen</h3><p>Jeder Held hat pro Runde 5 AP. Gras und Wege kosten 1 AP, Wald 2. Wasser und Fels sind unpassierbar. Der Wechsel des Helden kostet nichts.</p></section>
+        <section><h3>3 · Gegner lesen</h3><p>Rote Markierungen zeigen Bewegung und Ziel. Greife an, bevor die Runde endest. Fels blockiert Fernschüsse; Wald reduziert eingehenden Schaden um 1. Wer eine Runde auf der Burg beginnt, erholt 1 LP.</p></section>
+        <section><h3>4 · Burg halten</h3><p>Du gewinnst mit allen drei abgelieferten Kristallen. Verlierst du, wenn die Burg oder beide Helden fallen beziehungsweise die Zeit abläuft.</p></section>
+      </div>
+      <div class="hero-help"><div><strong>Ardan · Wächter</strong><p>Nahkampf: 2 Schaden. <b>Wirbelwind (2 AP):</b> trifft alle angrenzenden Gegner für 2.</p></div><div><strong>Lyra · Späherin</strong><p>Bogen: Reichweite 3, 1 Schaden. <b>Feuerpfeil (2 AP):</b> Reichweite 4, 2 Schaden.</p></div></div>
+      <h3>Steuerung</h3>
+      <div class="controls-table"><span><kbd>1</kbd> Bewegen</span><span><kbd>2</kbd> Angriff</span><span><kbd>3</kbd> Fähigkeit</span><span><kbd>4</kbd> Held wechseln</span><span><kbd>5</kbd> Runde beenden</span><span><kbd>R</kbd> Beleben</span><span><kbd>M</kbd> Absichten</span><span><kbd>H</kbd> Hilfe</span><span><kbd>↑↓←→</kbd> + <kbd>Enter</kbd> Brett</span></div>
+      <p class="help-tip">Auf dem Handy tippst du ein Feld an. Gefallene Helden kannst du mit 2 AP beleben, wenn der andere Held auf dem Burgfeld steht.</p>
+      <button class="primary-button" data-close="help-modal">VERSTANDEN</button>
+    </section>
+  </div>
+
+  <div class="overlay modal-overlay" id="menu-modal" hidden>
+    <section class="modal-card menu-card" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+      <button class="modal-close" data-close="menu-modal" aria-label="Menü schließen">×</button>
+      <p class="eyebrow">REISE UNTERBRECHEN</p><h2 id="menu-title">Menü</h2>
+      <button class="primary-button" data-close="menu-modal">WEITERSPIELEN</button>
+      <button class="secondary-button" id="menu-restart">NEUE REISE</button>
+      <button class="secondary-button" id="menu-start">ZUM STARTBILDSCHIRM</button>
+      <button class="danger-button" id="menu-delete">SPIELSTAND LÖSCHEN</button>
+      <p class="menu-note">Der Spielstand wird nach jeder Aktion lokal gespeichert.</p>
+    </section>
+  </div>
+
+  <div class="overlay modal-overlay" id="result-modal" hidden>
+    <section class="modal-card result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="result-emblem" id="result-emblem" aria-hidden="true">✦</div>
+      <p class="eyebrow" id="result-eyebrow">DIE BASTION LEBT</p><h2 id="result-title">Licht siegt!</h2>
+      <p id="result-copy"></p>
+      <div class="result-stats" id="result-stats"></div>
+      <button class="primary-button big-button" id="result-restart">NEUE REISE <span>→</span></button>
+      <button class="secondary-button" id="result-start">ZUM STARTBILDSCHIRM</button>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
